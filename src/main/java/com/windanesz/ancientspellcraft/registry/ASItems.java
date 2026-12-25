@@ -491,6 +491,7 @@ public final class ASItems {
 	public static final Item charm_conjuration_inhibitor = placeholder();
 
 	public static final Item charm_verdant_crucible = placeholder();
+	public static final Item charm_recall_seal = placeholder();
 
 	public static final Item charm_vessel_of_the_withered_oath = placeholder();
 

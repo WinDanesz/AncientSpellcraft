@@ -41,6 +41,11 @@ setDefaultProperty 'extra_jvm_args', false, ''
 setDefaultProperty 'extra_tweak_classes', false, ''
 setDefaultProperty 'change_minecraft_sources', false, false
 
+// Release and CI builds pass the version in through the environment, local builds stay on the INDEV version
+if (System.getenv('PROJECT_VERSION')) {
+    project.setProperty('mod_version', "1.12.2-${System.getenv('PROJECT_VERSION')}".toString())
+}
+
 version = propertyString('mod_version')
 group = propertyString('root_package')
 
@@ -209,7 +214,7 @@ jar {
             if (propertyBool('coremod_includes_mod')) {
                 attribute_map['FMLCorePluginContainsFMLMod'] = true
                 def currentTasks = gradle.startParameter.taskNames
-                if (currentTasks[0] == 'build' || currentTasks[0] == 'prepareObfModsFolder' || currentTasks[0] == 'runObfClient') {
+                if (currentTasks.any { it in ['build', 'prepareObfModsFolder', 'runObfClient'] }) {
                     attribute_map['ForceLoadAsMod'] = true
                 }
             }

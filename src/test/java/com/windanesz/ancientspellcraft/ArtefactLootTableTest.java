@@ -30,6 +30,9 @@ public class ArtefactLootTableTest {
     private static final String[] ARTEFACT_PREFIXES = {"head_", "charm_", "ring_", "body_", "belt_", "amulet_"};
     private static final String[] LOOT_TABLE_SUBSETS = {"uncommon_artefacts", "rare_artefacts", "epic_artefacts"};
 
+    /** Items with an artefact prefix that are crafted instead of looted, these must NOT be in any of the loot tables. */
+    private static final Set<String> CRAFTED_ITEMS = Collections.singleton(MODID + ":amulet_talisman_of_affinity");
+
     @Test
     public void testAllArtefactsRegisteredToExactlyOneLootTable() throws Exception {
         // Get all artefacts from ASItems
@@ -120,6 +123,7 @@ public class ArtefactLootTableTest {
             }
         }
         
+        artefacts.removeAll(CRAFTED_ITEMS);
         return artefacts;
     }
 

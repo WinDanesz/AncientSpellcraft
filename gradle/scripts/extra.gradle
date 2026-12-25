@@ -1,5 +1,40 @@
 // You may write any gradle buildscript component in this file
 // This file is automatically applied after build.gradle + dependencies.gradle is ran
 
-// If you wish to use the default helper methods, uncomment the line below
-// apply from: 'gradle/scripts/helpers.gradle'
+apply from: 'gradle/scripts/helpers.gradle'
+
+// Keeps the released file name, e.g. AncientSpellcraft-1.12.2-1.8.3.jar
+base.archivesName.set('AncientSpellcraft')
+
+// The release workflow uploads whatever is in build/libs, so only the reobfuscated mod jar may end up there
+['jar', 'sourcesJar'].each { name ->
+    tasks.named(name, Jar).configure {
+        destinationDirectory.set(layout.buildDirectory.dir('devlibs'))
+    }
+}
+tasks.named('reobfJar').configure {
+    // Follows the directory of the jar task unless it's set explicitly
+    destinationDirectory.set(layout.buildDirectory.dir('libs'))
+}
+
+// Hands the project details over to the later steps of the release workflow
+tasks.register('setupGithubActions') {
+    group = 'publishing'
+    description = 'Exports the project details as GitHub Actions step outputs.'
+    def outputs = [
+            jar_name        : base.archivesName.get(),
+            curse_project_id: propertyString('curseforge_project_id'),
+            curse_versions  : propertyString('curse_versions'),
+            curse_relations : propertyString('curse_relations'),
+            version         : project.version.toString(),
+            name            : propertyString('mod_name'),
+            url             : propertyString('mod_url')
+    ].collect { key, value -> "${key}=${value}".toString() }
+    doLast {
+        def githubOutput = System.getenv('GITHUB_OUTPUT')
+        if (githubOutput) {
+            new File(githubOutput).append(outputs.join('\n') + '\n', 'UTF-8')
+        }
+        outputs.each { println it }
+    }
+}
